@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Password Strength Tester</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .container { background: #1e293b; padding: 40px; border-radius: 16px; width: 100%; max-width: 500px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); }
+    h1 { text-align: center; margin-bottom: 30px; color: #f472b6; }
+    .input-group { position: relative; margin-bottom: 20px; }
+    input { width: 100%; padding: 16px; padding-right: 50px; border: 2px solid #334155; border-radius: 8px; background: #0f172a; color: #e2e8f0; font-size: 18px; }
+    input:focus { outline: none; border-color: #f472b6; }
+    .toggle { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #64748b; font-size: 14px; }
+    .strength-bar { height: 8px; background: #334155; border-radius: 4px; margin-bottom: 20px; overflow: hidden; }
+    .strength-fill { height: 100%; width: 0; transition: all 0.3s; border-radius: 4px; }
+    .strength-text { text-align: center; font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+    .checks { background: #0f172a; padding: 20px; border-radius: 8px; }
+    .check { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; color: #64748b; }
+    .check.valid { color: #10b981; }
+    .check::before { content: '○'; }
+    .check.valid::before { content: '✓'; }
+    .entropy { text-align: center; margin-top: 20px; color: #64748b; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔐 Password Strength</h1>
+    <div class="input-group">
+      <input type="password" id="password" placeholder="Enter password to test..." autocomplete="off">
+      <span class="toggle" onclick="toggle()">Show</span>
+    </div>
+    <div class="strength-bar"><div class="strength-fill" id="fill"></div></div>
+    <div class="strength-text" id="text">Enter password</div>
+    <div class="checks">
+      <div class="check" id="length">At least 8 characters</div>
+      <div class="check" id="upper">Contains uppercase letter</div>
+      <div class="check" id="lower">Contains lowercase letter</div>
+      <div class="check" id="number">Contains number</div>
+      <div class="check" id="special">Contains special character</div>
+    </div>
+    <div class="entropy" id="entropy"></div>
+  </div>
+  <script>
+    const password = document.getElementById('password');
+    const fill = document.getElementById('fill');
+    const text = document.getElementById('text');
+    const entropy = document.getElementById('entropy');
+    
+    const checks = {
+      length: p => p.length >= 8,
+      upper: p => /[A-Z]/.test(p),
+      lower: p => /[a-z]/.test(p),
+      number: p => /[0-9]/.test(p),
+      special: p => /[^A-Za-z0-9]/.test(p)
+    };
+    
+    const colors = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#10b981'];
+    const labels = ['Very Weak', 'Weak', 'Fair', 'Strong', 'Very Strong'];
+    
+    password.addEventListener('input', () => {
+      const p = password.value;
+      let score = 0;
+      
+      Object.keys(checks).forEach(id => {
+        const el = document.getElementById(id);
+        const valid = checks[id](p);
+        el.classList.toggle('valid', valid);
+        if(valid) score++;
+      });
+      
+      if(p.length === 0) score = 0;
+      
+      fill.style.width = (score * 20) + '%';
+      fill.style.background = colors[Math.min(score, 4)];
+      text.textContent = p ? labels[Math.min(score, 4)] : 'Enter password';
+      text.style.color = colors[Math.min(score, 4)];
+      
+      // Entropy calculation
+      if(p.length > 0) {
+        let pool = 0;
+        if(/[a-z]/.test(p)) pool += 26;
+        if(/[A-Z]/.test(p)) pool += 26;
+        if(/[0-9]/.test(p)) pool += 10;
+        if(/[^A-Za-z0-9]/.test(p)) pool += 32;
+        const entropy = Math.floor(p.length * Math.log2(pool || 1));
+        entropy.textContent = `Entropy: ~${entropy} bits`;
+      } else {
+        entropy.textContent = '';
+      }
+    });
+    
+    function toggle() {
+      const t = document.querySelector('.toggle');
+      password.type = password.type === 'password' ? 'text' : 'password';
+      t.textContent = password.type === 'password' ? 'Show' : 'Hide';
+    }
+  </script>
+</body>
+</html>
