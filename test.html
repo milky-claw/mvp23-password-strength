@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test: Password Strength</title>
+</head>
+<body>
+    <h1>Password Strength Test Suite</h1>
+    <div id="results"></div>
+    <script>
+        // Test password strength logic
+        function getStrength(password) {
+            let score = 0;
+            if (password.length >= 8) score++;
+            if (password.length >= 12) score++;
+            if (/[a-z]/.test(password)) score++;
+            if (/[A-Z]/.test(password)) score++;
+            if (/[0-9]/.test(password)) score++;
+            if (/[^a-zA-Z0-9]/.test(password)) score++;
+            
+            if (score <= 2) return 'weak';
+            if (score <= 4) return 'medium';
+            return 'strong';
+        }
+        
+        const results = [];
+        
+        results.push(`Test 1 (short): ${getStrength("abc") === "weak" ? "PASS" : "FAIL"}`);
+        results.push(`Test 2 (medium): ${getStrength("Password123") === "medium" ? "PASS" : "FAIL"}`);
+        results.push(`Test 3 (strong): ${getStrength("P@ssw0rd!2024") === "strong" ? "PASS" : "FAIL"}`);
+        results.push(`Test 4 (numbers only): ${getStrength("12345678") === "medium" ? "PASS" : "FAIL"}`);
+        results.push(`Test 5 (special char): ${getStrength("test!") === "weak" ? "PASS" : "FAIL"}`);
+        
+        document.getElementById('results').innerHTML = results.map(r => `<p>${r}</p>`).join('');
+    </script>
+</body>
+</html>
